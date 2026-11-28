@@ -86,12 +86,12 @@ if __name__ == "__main__":
                 "answer_reward": rewards["answer_reward"],
             }
         )
-    if rewards["reward"] == 1.0:
-        category1_cnt += 1
-    elif rewards["format_reward"] == 1.0:
-        category2_cnt += 1
-    else:
-        category3_cnt += 1
+        if rewards["reward"] == 1.0:
+            category1_cnt += 1
+        elif rewards["format_reward"] == 1.0:
+            category2_cnt += 1
+        else:
+            category3_cnt += 1
 
     with open(results_dir / f"{prompt_strategy}_result.json", "w", encoding="utf-8") as f:
         json.dump(results, f)
