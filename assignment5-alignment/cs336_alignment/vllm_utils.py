@@ -12,6 +12,7 @@ import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from tqdm import tqdm
 
 import torch
 
@@ -30,11 +31,11 @@ class VLLMServer:
     model_id: str
     host: str = "127.0.0.1"
     port: int = 8000
-    gpu: int = 1
+    gpu: int = 0
     seed: int = 0
     load_format: str = "auto"
     logging_level: str = "ERROR"
-    gpu_memory_utilization: float = 0.9
+    gpu_memory_utilization: float = 0.75
     launch_server: bool = True
     startup_timeout: int = 600
     shutdown_timeout: int = 30
@@ -191,6 +192,7 @@ def generate_completions(
     if batch_size is not None:
         prompt_batches = [prompts[start : start + batch_size] for start in range(0, len(prompts), batch_size)]
 
+    pbar = tqdm(total=len(prompt_batches), desc="Generating Response", unit="batch")
     completions = []
     for prompt_batch in prompt_batches:
         payload = {
@@ -216,6 +218,8 @@ def generate_completions(
             )
             for choice in choices
         )
+        pbar.update(1)
+    pbar.close()
     return completions
 
 
